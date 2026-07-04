@@ -1,0 +1,826 @@
+Aqui está o código com a biblioteca do PDF corretamente adicionada e funcionando:
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Vistoria Técnica Pro - PDF e Impressão</title>
+    <!-- BIBLIOTECA html2pdf PARA GERAR PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0b3b5f;
+            --secondary: #00a8a8;
+            --success: #2c7a4d;
+            --danger: #c52828;
+            --warning: #e67e22;
+            --gray: #5c6b7a;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #eef2f7 0%, #d9e2ec 100%);
+            padding: 24px 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 24px 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sub {
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-left: 3px solid var(--secondary);
+            padding-left: 16px;
+            margin-top: 8px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 28px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 860px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            padding: 18px 24px;
+            background: var(--light-bg);
+            border-bottom: 2px solid var(--secondary);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 160px;
+        }
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+            margin-bottom: 6px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: white;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(0,168,168,0.2);
+        }
+
+        .defeitos-scroll {
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .defeito-card {
+            background: var(--light-bg);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .defeito-card:hover {
+            background: white;
+            border-color: var(--secondary);
+        }
+        .checkbox-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+        }
+        .checkbox-title input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--secondary);
+        }
+        .badge-tipo {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-eletrica { background: #fee2e2; color: #b91c1c; }
+        .badge-hidraulica { background: #e0f2fe; color: #0369a1; }
+        
+        .camera-area {
+            margin-top: 14px;
+            padding-left: 34px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn-camera {
+            background: linear-gradient(95deg, var(--warning), #f39c12);
+            border: none;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-camera:hover { opacity: 0.9; transform: scale(0.98); }
+        .preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f1f5f9;
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 8px;
+        }
+        .preview-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .btn-remove {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 28px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 32px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 44px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(44,122,77,0.3);
+        }
+        .btn-success:hover { background: #1f5a3a; transform: translateY(-1px); }
+
+        .camera-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .camera-video {
+            max-width: 95%;
+            max-height: 70vh;
+            border-radius: 24px;
+            border: 3px solid white;
+            background: #000;
+        }
+        .camera-controls {
+            margin-top: 24px;
+            display: flex;
+            gap: 20px;
+        }
+        .cam-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .cam-btn-capture { background: #00a8a8; color: white; }
+        .cam-btn-close { background: #c52828; color: white; }
+
+        .relatorio-preview {
+            background: var(--card-bg);
+            border-radius: 32px;
+            margin-top: 40px;
+            padding: 28px;
+            display: none;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.15);
+            border-top: 6px solid var(--secondary);
+        }
+        .foto-relatorio-final {
+            max-width: 100%;
+            width: 280px;
+            border-radius: 16px;
+            margin: 10px 0;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+        }
+        
+        .btn-icon {
+            border: none;
+            padding: 10px 24px;
+            border-radius: 32px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-icon:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-pdf {
+            background: #dc2626;
+        }
+        .btn-pdf:hover { background: #b91c1c; }
+        .btn-print {
+            background: #2563eb;
+        }
+        .btn-print:hover { background: #1d4ed8; }
+        
+        .aviso-camera {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning);
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 12px;
+            margin-bottom: 12px;
+            color: #856404;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 20000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            color: white;
+            font-weight: bold;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Estilos para impressão */
+        @media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .header-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 20px !important;
+                margin-bottom: 10px !important;
+            }
+            .dashboard-grid {
+                display: none !important;
+            }
+            .relatorio-preview {
+                display: block !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 20px !important;
+            }
+            .foto-relatorio-final {
+                max-width: 200px !important;
+                page-break-inside: avoid !important;
+            }
+            .defeito-card, .preview-box {
+                page-break-inside: avoid !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-card">
+        <h1>🔍 Vistoria Técnica <span style="color:var(--secondary);">Câmera Direta</span></h1>
+        <div class="sub">📸 Capture fotos • Salve como PDF • Imprima • Laudo profissional</div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div>
+            <div class="card">
+                <div class="card-header">📋 Dados da Vistoria</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🏢 Empresa / Cliente</label>
+                            <input type="text" id="nomeEmpresa" placeholder="Ex: Construtora Alvorada">
+                        </div>
+                        <div class="form-group">
+                            <label>🏠 Apto / Identificação</label>
+                            <input type="text" id="localVistoria" placeholder="Ex: Apto 1502, Torre B">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>📅 Data da Vistoria</label>
+                            <input type="date" id="dataVistoria">
+                        </div>
+                        <div class="form-group">
+                            <label>👤 Vistoriador</label>
+                            <input type="text" id="vistoriador" placeholder="Nome do técnico">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 28px;">
+                <div class="card-header">⚠️ Itens de Inspeção</div>
+                <div class="card-body">
+                    <div class="aviso-camera">
+                        📱 Selecione os itens e clique em "Abrir Câmera" para fotografar.
+                    </div>
+                    <div class="defeitos-scroll" id="containerListaDefeitos"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 28px;">
+                <div class="card-header">➕ Cadastrar novo defeito</div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Descrição</label>
+                        <input type="text" id="novoDefeitoNome" placeholder="Ex: Quadro elétrico sem identificação">
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label>Categoria</label>
+                        <select id="novoDefeitoTipo">
+                            <option value="Elétrica">⚡ Elétrica</option>
+                            <option value="Hidráulica">💧 Hidráulica</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="adicionarNovoDefeito()" style="margin-top: 16px;">+ Adicionar ao banco</button>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <div class="card-header">📝 Anotações & Recomendações</div>
+                <div class="card-body">
+                    <textarea id="observacoes" rows="6" placeholder="Descreva providências, orientações ao cliente, pendências urgentes..." style="border-radius: 20px;"></textarea>
+                </div>
+            </div>
+            <div class="card" style="margin-top: 28px; text-align: center;">
+                <div class="card-header">🎯 Gerar Laudo Completo</div>
+                <div class="card-body">
+                    <button class="btn-success" onclick="gerarRelatorio()" style="width: 100%;">📄 VISUALIZAR RELATÓRIO</button>
+                    <p style="font-size: 12px; margin-top: 14px; color: #4b5563;">✔️ Após visualizar, salve como PDF ou imprima</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATÓRIO FINAL -->
+    <div class="relatorio-preview" id="relatorioFinal">
+        <div style="text-align: center; border-bottom: 2px solid var(--secondary); padding-bottom: 18px;">
+            <h2 id="printEmpresa" style="color: var(--primary);">EMPRESA</h2>
+            <h3>LAUDO TÉCNICO DE VISTORIA</h3>
+            <p style="margin-top: 8px; font-size: 12px; color: #666;">Documento gerado com evidências fotográficas</p>
+        </div>
+        <div style="margin: 20px 0; display: flex; gap: 24px; flex-wrap: wrap;">
+            <div><strong>🏠 Apto:</strong> <span id="printLocal"></span></div>
+            <div><strong>📅 Data:</strong> <span id="printData"></span></div>
+            <div><strong>👨‍🔧 Vistoriador:</strong> <span id="printVistoriador"></span></div>
+        </div>
+        <h4>🔎 Defeitos constatados e evidências</h4>
+        <div id="printListaDefeitos" style="margin: 15px 0;"></div>
+        <h4>📌 Observações e recomendações</h4>
+        <div id="printObservacoes" style="background: #f8fafc; padding: 16px; border-radius: 20px; margin: 12px 0;"></div>
+        <div class="no-print" style="display: flex; gap: 16px; justify-content: flex-end; margin-top: 28px; flex-wrap: wrap;">
+            <button class="btn-icon btn-pdf" onclick="salvarPDF()">📎 SALVAR COMO PDF</button>
+            <button class="btn-icon btn-print" onclick="imprimirRelatorio()">🖨️ IMPRIMIR</button>
+            <button class="btn-icon" style="background: #6c757d;" onclick="fecharRelatorio()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Banco de dados
+    const defeitosIniciais = [
+        { nome: "Tomada danificada ou queimada", tipo: "Elétrica" },
+        { nome: "Fiação exposta sem isolamento", tipo: "Elétrica" },
+        { nome: "Disjuntor desarmando com frequência", tipo: "Elétrica" },
+        { nome: "Lâmpada piscando / reator com defeito", tipo: "Elétrica" },
+        { nome: "Vazamento na descarga / vaso sanitário", tipo: "Hidráulica" },
+        { nome: "Torneira gotejando / não fecha", tipo: "Hidráulica" },
+        { nome: "Infiltração na parede ou teto", tipo: "Hidráulica" },
+        { nome: "Sifão da pia com vazamento", tipo: "Hidráulica" }
+    ];
+
+    let bancoDeDefeitos = JSON.parse(localStorage.getItem('bancoDefeitosVistoria')) || defeitosIniciais;
+    let fotosMap = {};
+
+    document.getElementById('dataVistoria').valueAsDate = new Date();
+
+    // Abrir câmera
+    window.abrirCamera = async function(idx) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Seu navegador não suporta câmera.");
+            return;
+        }
+
+        let stream = null;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        } catch (err) {
+            alert("Permissão negada ou erro: " + err.message);
+            return;
+        }
+
+        const modal = document.createElement('div');
+        modal.className = 'camera-modal';
+        
+        const video = document.createElement('video');
+        video.className = 'camera-video';
+        video.setAttribute('autoplay', '');
+        video.setAttribute('playsinline', '');
+        video.srcObject = stream;
+        
+        const controls = document.createElement('div');
+        controls.className = 'camera-controls';
+        
+        const capturarBtn = document.createElement('button');
+        capturarBtn.className = 'cam-btn cam-btn-capture';
+        capturarBtn.innerHTML = '📸 TIRAR FOTO';
+        
+        const fecharBtn = document.createElement('button');
+        fecharBtn.className = 'cam-btn cam-btn-close';
+        fecharBtn.innerHTML = '✖ FECHAR';
+        
+        controls.appendChild(capturarBtn);
+        controls.appendChild(fecharBtn);
+        modal.appendChild(video);
+        modal.appendChild(controls);
+        document.body.appendChild(modal);
+        
+        await video.play();
+        
+        capturarBtn.onclick = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            const fotoDataURL = canvas.toDataURL('image/jpeg', 0.85);
+            
+            fotosMap[idx] = fotoDataURL;
+            
+            const previewDiv = document.getElementById(`previewDinamico_${idx}`);
+            if (previewDiv) {
+                previewDiv.innerHTML = `<div class="preview-box">
+                                            <img src="${fotoDataURL}" class="preview-img">
+                                            <button class="btn-remove" onclick="removerFoto(${idx})">Remover</button>
+                                        </div>`;
+            }
+            
+            stream.getTracks().forEach(track => track.stop());
+            document.body.removeChild(modal);
+        };
+        
+        fecharBtn.onclick = () => {
+            stream.getTracks().forEach(track => track.stop());
+            document.body.removeChild(modal);
+        };
+    };
+    
+    window.removerFoto = function(idx) {
+        delete fotosMap[idx];
+        const previewDiv = document.getElementById(`previewDinamico_${idx}`);
+        if (previewDiv) {
+            previewDiv.innerHTML = '';
+        }
+    };
+    
+    window.toggleCamera = function(idx) {
+        const chk = document.getElementById(`chk_${idx}`);
+        const cameraDiv = document.getElementById(`cameraArea_${idx}`);
+        if (chk.checked) {
+            cameraDiv.style.display = 'flex';
+        } else {
+            cameraDiv.style.display = 'none';
+        }
+    };
+    
+    function renderizarDefeitos() {
+        const container = document.getElementById('containerListaDefeitos');
+        container.innerHTML = '';
+        
+        bancoDeDefeitos.forEach((defeito, idx) => {
+            const card = document.createElement('div');
+            card.className = 'defeito-card';
+            const tipoClass = defeito.tipo === 'Elétrica' ? 'badge-eletrica' : 'badge-hidraulica';
+            const iconeTipo = defeito.tipo === 'Elétrica' ? '⚡' : '💧';
+            
+            const hasFoto = fotosMap[idx];
+            const previewHtml = hasFoto ? 
+                `<div class="preview-box">
+                    <img src="${fotosMap[idx]}" class="preview-img">
+                    <button class="btn-remove" onclick="removerFoto(${idx})">Remover</button>
+                </div>` : '';
+            
+            card.innerHTML = `
+                <div class="checkbox-title" onclick="document.getElementById('chk_${idx}').click(); event.stopPropagation();">
+                    <input type="checkbox" id="chk_${idx}" onchange="toggleCamera(${idx})">
+                    <span><strong>${defeito.nome}</strong> <span class="badge-tipo ${tipoClass}">${iconeTipo} ${defeito.tipo}</span></span>
+                </div>
+                <div class="camera-area" id="cameraArea_${idx}" style="display: none;">
+                    <button class="btn-camera" onclick="abrirCamera(${idx})">📸 Abrir Câmera</button>
+                    <div id="previewDinamico_${idx}">${previewHtml}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+    
+    window.adicionarNovoDefeito = function() {
+        const nome = document.getElementById('novoDefeitoNome').value.trim();
+        const tipo = document.getElementById('novoDefeitoTipo').value;
+        if (nome === "") {
+            alert("Digite a descrição do defeito.");
+            return;
+        }
+        bancoDeDefeitos.push({ nome, tipo });
+        localStorage.setItem('bancoDefeitosVistoria', JSON.stringify(bancoDeDefeitos));
+        document.getElementById('novoDefeitoNome').value = "";
+        renderizarDefeitos();
+        alert("Defeito adicionado!");
+    };
+    
+    window.gerarRelatorio = function() {
+        const empresa = document.getElementById('nomeEmpresa').value || "Empresa não informada";
+        const local = document.getElementById('localVistoria').value || "Não informado";
+        const dataRaw = document.getElementById('dataVistoria').value;
+        const dataFormatada = dataRaw ? dataRaw.split('-').reverse().join('/') : "____/__/__";
+        const vistoriador = document.getElementById('vistoriador').value || "Não informado";
+        const observacoes = document.getElementById('observacoes').value || "Sem observações.";
+        
+        const printContainer = document.getElementById('printListaDefeitos');
+        printContainer.innerHTML = "";
+        let nenhumSelecionado = true;
+        
+        bancoDeDefeitos.forEach((defeito, idx) => {
+            const chk = document.getElementById(`chk_${idx}`);
+            if (chk && chk.checked) {
+                nenhumSelecionado = false;
+                const itemDiv = document.createElement('div');
+                itemDiv.style.marginBottom = '20px';
+                itemDiv.style.padding = '12px';
+                itemDiv.style.background = '#ffffff';
+                itemDiv.style.borderRadius = '16px';
+                itemDiv.style.border = '1px solid #e2e8f0';
+                let imgHtml = '';
+                if (fotosMap[idx]) {
+                    imgHtml = `<img src="${fotosMap[idx]}" class="foto-relatorio-final" alt="evidência">`;
+                } else {
+                    imgHtml = `<p style="color:#6c757d; font-size:12px;"><i>⚠️ Sem foto</i></p>`;
+                }
+                itemDiv.innerHTML = `<strong>🔹 [${defeito.tipo}] ${defeito.nome}</strong><br>${imgHtml}`;
+                printContainer.appendChild(itemDiv);
+            }
+        });
+        
+        if (nenhumSelecionado) {
+            printContainer.innerHTML = '<p style="padding: 20px;">Nenhum defeito selecionado.</p>';
+        }
+        
+        document.getElementById('printEmpresa').innerText = empresa.toUpperCase();
+        document.getElementById('printLocal').innerText = local;
+        document.getElementById('printData').innerText = dataFormatada;
+        document.getElementById('printVistoriador').innerText = vistoriador;
+        document.getElementById('printObservacoes').innerText = observacoes;
+        
+        document.getElementById('relatorioFinal').style.display = 'block';
+        document.getElementById('relatorioFinal').scrollIntoView({ behavior: 'smooth' });
+    };
+    
+    // FUNÇÃO PARA SALVAR COMO PDF
+    window.salvarPDF = function() {
+        // Verificar se a biblioteca foi carregada
+        if (typeof html2pdf === 'undefined') {
+            alert("❌ Biblioteca PDF não carregada. Verifique sua conexão com a internet e recarregue a página.");
+            console.error("html2pdf não está disponível");
+            return;
+        }
+
+        const elemento = document.getElementById('relatorioFinal');
+        if (!elemento) {
+            alert("Erro: Relatório não encontrado.");
+            return;
+        }
+        
+        const apto = document.getElementById('localVistoria').value || 'vistoria';
+        const dataAtual = new Date();
+        const timestamp = `${dataAtual.getFullYear()}-${String(dataAtual.getMonth()+1).padStart(2,'0')}-${String(dataAtual.getDate()).padStart(2,'0')}`;
+        const nomeArquivo = `Laudo_Vistoria_Apto_${apto}_${timestamp}.pdf`;
+        
+        // Mostrar loading
+        const loading = document.createElement('div');
+        loading.className = 'loading-overlay';
+        loading.innerHTML = '<div class="spinner"></div><p>📄 Gerando PDF, aguarde...</p><p style="font-size: 14px; margin-top: 10px;">Isso pode levar alguns segundos dependendo das imagens</p>';
+        document.body.appendChild(loading);
+        
+        // Garantir que o elemento está visível
+        const estavaOculto = elemento.style.display === 'none';
+        if (estavaOculto) {
+            elemento.style.display = 'block';
+        }
+        
+        // Configurações otimizadas do PDF
+        const opcoes = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: nomeArquivo,
+            image: { type: 'jpeg', quality: 0.95 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true,
+                logging: false,
+                letterRendering: true,
+                allowTaint: true
+            },
+            jsPDF: { 
+                unit: 'in', 
+                format: 'a4', 
+                orientation: 'portrait'
+            },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+        
+        // Gerar PDF com timeout para evitar travamentos
+        try {
+            html2pdf().set(opcoes).from(elemento).save().then(() => {
+                if (document.body.contains(loading)) {
+                    document.body.removeChild(loading);
+                }
+                alert("✅ PDF gerado com sucesso!\n\nArquivo: " + nomeArquivo);
+            }).catch((erro) => {
+                console.error("Erro detalhado ao gerar PDF:", erro);
+                if (document.body.contains(loading)) {
+                    document.body.removeChild(loading);
+                }
+                alert("❌ Erro ao gerar PDF. Tente novamente.\n\n" + 
+                      "Se o erro persistir, verifique:\n" +
+                      "1. As imagens não são muito grandes\n" +
+                      "2. Sua conexão com a internet\n" +
+                      "3. Recarregue a página e tente novamente");
+            });
+        } catch (err) {
+            console.error("Erro ao chamar html2pdf:", err);
+            if (document.body.contains(loading)) {
+                document.body.removeChild(loading);
+            }
+            alert("❌ Erro ao gerar PDF. Verifique o console para mais detalhes.");
+        }
+    };
+    
+    // FUNÇÃO PARA IMPRIMIR
+    window.imprimirRelatorio = function() {
+        const confirmar = confirm(
+            "🖨️ Deseja imprimir o relatório?\n\n" +
+            "💡 Dica: Para salvar como PDF, use o botão 'SALVAR COMO PDF' acima."
+        );
+        
+        if (confirmar) {
+            const relatorio = document.getElementById('relatorioFinal');
+            relatorio.style.display = 'block';
+            
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+    };
+    
+    window.fecharRelatorio = function() {
+        document.getElementById('relatorioFinal').style.display = 'none';
+    };
+    
+    // Verificar se a biblioteca foi carregada
+    setTimeout(() => {
+        if (typeof html2pdf === 'undefined') {
+            console.warn("⚠️ Biblioteca html2pdf não carregada. Verifique sua conexão.");
+        } else {
+            console.log("✅ Biblioteca html2pdf carregada com sucesso!");
+        }
+    }, 1000);
+    
+    renderizarDefeitos();
+</script>
+</body>
+</html>
+```
